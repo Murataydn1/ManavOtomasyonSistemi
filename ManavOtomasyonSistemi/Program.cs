@@ -16,7 +16,17 @@ namespace ManavOtomasyonSistemi
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Form1());
+
+            // Önce giriş ekranı; başarılı girişte ana form açılır.
+            using (var giris = new GirisForm())
+            {
+                if (giris.ShowDialog() != DialogResult.OK)
+                    return;
+
+                var anaForm = new Form1();
+                anaForm.Text = "Manav Otomasyon Sistemi - Hoş geldiniz, " + Oturum.AdSoyad + " (" + Oturum.Rol + ")";
+                Application.Run(anaForm);
+            }
         }
     }
 }
