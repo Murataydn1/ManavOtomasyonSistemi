@@ -1,6 +1,6 @@
 namespace ManavOtomasyonSistemi
 {
-    partial class GirisForm
+    partial class FrmGiris
     {
         private System.ComponentModel.IContainer components = null;
 
@@ -24,7 +24,6 @@ namespace ManavOtomasyonSistemi
             this.txtSifre = new System.Windows.Forms.TextBox();
             this.chkSifreGoster = new System.Windows.Forms.CheckBox();
             this.btnGiris = new System.Windows.Forms.Button();
-            this.lnkKayitOl = new System.Windows.Forms.LinkLabel();
             this.SuspendLayout();
             //
             // lblBaslik
@@ -96,25 +95,13 @@ namespace ManavOtomasyonSistemi
             this.btnGiris.UseVisualStyleBackColor = false;
             this.btnGiris.Click += new System.EventHandler(this.btnGiris_Click);
             //
-            // lnkKayitOl
-            //
-            this.lnkKayitOl.Location = new System.Drawing.Point(40, 270);
-            this.lnkKayitOl.Name = "lnkKayitOl";
-            this.lnkKayitOl.Size = new System.Drawing.Size(300, 20);
-            this.lnkKayitOl.TabIndex = 7;
-            this.lnkKayitOl.TabStop = true;
-            this.lnkKayitOl.Text = "Hesabınız yok mu? Kayıt olun";
-            this.lnkKayitOl.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.lnkKayitOl.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkKayitOl_LinkClicked);
-            //
-            // GirisForm
+            // FrmGiris
             //
             this.AcceptButton = this.btnGiris;
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;
-            this.ClientSize = new System.Drawing.Size(380, 310);
-            this.Controls.Add(this.lnkKayitOl);
+            this.ClientSize = new System.Drawing.Size(380, 280);
             this.Controls.Add(this.btnGiris);
             this.Controls.Add(this.chkSifreGoster);
             this.Controls.Add(this.txtSifre);
@@ -124,7 +111,7 @@ namespace ManavOtomasyonSistemi
             this.Controls.Add(this.lblBaslik);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
-            this.Name = "GirisForm";
+            this.Name = "FrmGiris";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Giriş";
             this.ResumeLayout(false);
@@ -141,6 +128,5 @@ namespace ManavOtomasyonSistemi
         private System.Windows.Forms.TextBox txtSifre;
         private System.Windows.Forms.CheckBox chkSifreGoster;
         private System.Windows.Forms.Button btnGiris;
-        private System.Windows.Forms.LinkLabel lnkKayitOl;
     }
 }

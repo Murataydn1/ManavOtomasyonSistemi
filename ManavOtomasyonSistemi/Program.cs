@@ -1,8 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using System.Windows.Forms;
+using ManavOtomasyonSistemi.Data;
+using ManavOtomasyonSistemi.Helpers;
+using ManavOtomasyonSistemi.Models;
 
 namespace ManavOtomasyonSistemi
 {
@@ -17,15 +17,25 @@ namespace ManavOtomasyonSistemi
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            // Önce giriş ekranı; başarılı girişte ana form açılır.
-            using (var giris = new GirisForm())
+            // Giriş -> Ana menü. "Oturumu Kapat" denirse tekrar giriş ekranına dönülür.
+            while (true)
             {
-                if (giris.ShowDialog() != DialogResult.OK)
-                    return;
+                using (var giris = new FrmGiris())
+                {
+                    if (giris.ShowDialog() != DialogResult.OK)
+                        return;
+                }
 
-                var anaForm = new Form1();
-                anaForm.Text = "Manav Otomasyon Sistemi - Hoş geldiniz, " + Oturum.AdSoyad + " (" + Oturum.Rol + ")";
-                Application.Run(anaForm);
+                bool oturumKapatildi;
+                using (var anaMenu = new FrmAnaMenu())
+                {
+                    anaMenu.ShowDialog();
+                    oturumKapatildi = anaMenu.OturumKapatildi;
+                }
+
+                Oturum.Kapat();
+                if (!oturumKapatildi)
+                    return;
             }
         }
     }
