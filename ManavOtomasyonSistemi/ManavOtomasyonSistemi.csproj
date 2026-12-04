@@ -47,31 +47,53 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Form1.cs">
+    <Compile Include="FrmAnaMenu.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Form1.Designer.cs">
-      <DependentUpon>Form1.cs</DependentUpon>
+    <Compile Include="FrmAnaMenu.Designer.cs">
+      <DependentUpon>FrmAnaMenu.cs</DependentUpon>
     </Compile>
-    <Compile Include="GirisForm.cs">
+    <Compile Include="FrmGiris.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="GirisForm.Designer.cs">
-      <DependentUpon>GirisForm.cs</DependentUpon>
+    <Compile Include="FrmGiris.Designer.cs">
+      <DependentUpon>FrmGiris.cs</DependentUpon>
     </Compile>
-    <Compile Include="KayitForm.cs">
+    <Compile Include="FrmKullaniciYonetimi.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="KayitForm.Designer.cs">
-      <DependentUpon>KayitForm.cs</DependentUpon>
+    <Compile Include="FrmKullaniciYonetimi.Designer.cs">
+      <DependentUpon>FrmKullaniciYonetimi.cs</DependentUpon>
     </Compile>
+    <Compile Include="FrmSatis.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmSatis.Designer.cs">
+      <DependentUpon>FrmSatis.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmUrunYonetimi.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmUrunYonetimi.Designer.cs">
+      <DependentUpon>FrmUrunYonetimi.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmRaporlar.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmRaporlar.Designer.cs">
+      <DependentUpon>FrmRaporlar.cs</DependentUpon>
+    </Compile>
+    <Compile Include="RaporDeposu.cs" />
+    <Compile Include="UrunDeposu.cs" />
+    <Compile Include="Bicim.cs" />
+    <Compile Include="SatisDeposu.cs" />
     <Compile Include="KullaniciDeposu.cs" />
     <Compile Include="Oturum.cs" />
     <Compile Include="Veritabani.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="Form1.resx">
-      <DependentUpon>Form1.cs</DependentUpon>
+    <EmbeddedResource Include="FrmAnaMenu.resx">
+      <DependentUpon>FrmAnaMenu.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
@@ -95,10 +117,11 @@
   <ItemGroup>
     <None Include="App.config" />
     <None Include="Veritabani\manav_otomasyon.sql" />
+    <None Include="Veritabani\guncelleme_rol_aktif.sql" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="MySqlConnector">
-      <Version>2.6.2</Version>
+    <PackageReference Include="MySql.Data">
+      <Version>9.7.0</Version>
     </PackageReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

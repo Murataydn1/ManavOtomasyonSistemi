@@ -3,9 +3,13 @@ using System.Windows.Forms;
 
 namespace ManavOtomasyonSistemi
 {
-    public partial class GirisForm : Form
+    /// <summary>
+    /// Giriş ekranı. Dışarıdan kayıt yoktur; hesapları yalnızca yönetici
+    /// "Kullanıcı Yönetimi" ekranından açar.
+    /// </summary>
+    public partial class FrmGiris : Form
     {
-        public GirisForm()
+        public FrmGiris()
         {
             InitializeComponent();
         }
@@ -22,11 +26,12 @@ namespace ManavOtomasyonSistemi
                 return;
             }
 
+            GirisSonucu sonuc;
             Kullanici kullanici;
             Cursor = Cursors.WaitCursor;
             try
             {
-                kullanici = KullaniciDeposu.GirisYap(kullaniciAdi, sifre);
+                sonuc = KullaniciDeposu.GirisYap(kullaniciAdi, sifre, out kullanici);
             }
             catch (Exception ex)
             {
@@ -39,31 +44,31 @@ namespace ManavOtomasyonSistemi
                 Cursor = Cursors.Default;
             }
 
-            if (kullanici == null)
+            switch (sonuc)
             {
-                MessageBox.Show("Kullanıcı adı veya şifre hatalı.", "Giriş Başarısız",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-                txtSifre.Clear();
-                txtSifre.Focus();
-                return;
+                case GirisSonucu.HataliBilgi:
+                    MessageBox.Show("Kullanıcı adı veya şifre hatalı.", "Giriş Başarısız",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    txtSifre.Clear();
+                    txtSifre.Focus();
+                    return;
+
+                case GirisSonucu.HesapPasif:
+                    MessageBox.Show("Hesabınız pasif durumda. Lütfen yöneticinize başvurun.",
+                        "Giriş Engellendi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtSifre.Clear();
+                    return;
+
+                case GirisSonucu.YetkiYok:
+                    MessageBox.Show("Hesabınızın yetkileri kaldırılmış. Lütfen yöneticinize başvurun.",
+                        "Giriş Engellendi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtSifre.Clear();
+                    return;
             }
 
             Oturum.Baslat(kullanici);
             DialogResult = DialogResult.OK;
             Close();
-        }
-
-        private void lnkKayitOl_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            using (var kayitForm = new KayitForm())
-            {
-                if (kayitForm.ShowDialog(this) == DialogResult.OK)
-                {
-                    txtKullaniciAdi.Text = kayitForm.KayitOlanKullaniciAdi;
-                    txtSifre.Clear();
-                    txtSifre.Focus();
-                }
-            }
         }
 
         private void chkSifreGoster_CheckedChanged(object sender, EventArgs e)

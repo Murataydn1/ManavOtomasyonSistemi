@@ -1,6 +1,6 @@
 using System;
 using System.Configuration;
-using MySqlConnector;
+using MySql.Data.MySqlClient;
 
 namespace ManavOtomasyonSistemi
 {
@@ -56,7 +56,12 @@ namespace ManavOtomasyonSistemi
         {
             if (hata is MySqlException mh)
             {
-                switch (mh.ErrorCode)
+                // MySql.Data bağlantı/kimlik hatalarını bazen iç içe sarar (dıştaki Number = 0).
+                var kod = (MySqlErrorCode)mh.Number;
+                if (mh.Number == 0 && mh.InnerException is MySqlException ic)
+                    kod = (MySqlErrorCode)ic.Number;
+
+                switch (kod)
                 {
                     case MySqlErrorCode.UnableToConnectToHost:
                         return "Veritabanı sunucusuna bağlanılamadı.\n" +
@@ -65,6 +70,7 @@ namespace ManavOtomasyonSistemi
                         return "'manav_otomasyon' veritabanı bulunamadı.\n" +
                                "phpMyAdmin > İçe Aktar ile Veritabani\\manav_otomasyon.sql dosyasını yükleyin.";
                     case MySqlErrorCode.AccessDenied:
+                    case MySqlErrorCode.DatabaseAccessDenied:
                         return "Veritabanı kullanıcı adı veya şifresi hatalı.\n" +
                                "App.config içindeki bağlantı cümlesini kontrol edin.";
                 }

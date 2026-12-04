@@ -1,11 +1,5 @@
 -- =====================================================================
 --  MANAV OTOMASYON SİSTEMİ - VERİTABANI
--- ---------------------------------------------------------------------
---  phpMyAdmin > İçe Aktar > bu dosyayı seç > İçe Aktar
---  (Veritabanı yoksa oluşturulur. Bu 5 tablo varsa silinip yeniden
---   kurulur; içindeki veriler gider.)
---
---  Varsayılan giriş:  kullanıcı adı: murat   şifre: 123456
 -- =====================================================================
 
 SET NAMES utf8mb4;
