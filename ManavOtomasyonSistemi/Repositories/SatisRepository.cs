@@ -71,8 +71,10 @@ namespace ManavOtomasyonSistemi.Repositories
         ///  c) urunler.stok'u satılan miktar kadar düşer.
         /// Herhangi bir hata olursa hiçbir değişiklik kalmaz (rollback).
         /// Stok yetmezse StokYetersizException fırlatır. Yeni satis_id'yi döner.
+        /// alinanTutar / paraUstu yalnızca nakit satışta verilir; kartta NULL yazılır.
         /// </summary>
-        public static uint SatisKaydet(IList<SepetKalemi> kalemler, string odemeTuru)
+        public static uint SatisKaydet(IList<SepetKalemi> kalemler, string odemeTuru,
+                                       decimal? alinanTutar = null, decimal? paraUstu = null)
         {
             if (kalemler == null || kalemler.Count == 0)
                 throw new ArgumentException("Sepet boş.", nameof(kalemler));
@@ -124,12 +126,14 @@ namespace ManavOtomasyonSistemi.Repositories
 
                     // a) Fiş
                     using (var komut = new MySqlCommand(
-                        "INSERT INTO satislar (kullanici_id, odeme_turu, toplam_tutar) " +
-                        "VALUES (@kullaniciId, @odemeTuru, @toplam);", baglanti, islem))
+                        "INSERT INTO satislar (kullanici_id, odeme_turu, toplam_tutar, alinan_tutar, para_ustu) " +
+                        "VALUES (@kullaniciId, @odemeTuru, @toplam, @alinan, @paraUstu);", baglanti, islem))
                     {
                         komut.Parameters.AddWithValue("@kullaniciId", Oturum.KullaniciID);
                         komut.Parameters.AddWithValue("@odemeTuru", odemeTuru);
                         komut.Parameters.AddWithValue("@toplam", toplamTutar);
+                        komut.Parameters.AddWithValue("@alinan", (object)alinanTutar ?? DBNull.Value);
+                        komut.Parameters.AddWithValue("@paraUstu", (object)paraUstu ?? DBNull.Value);
                         komut.ExecuteNonQuery();
                     }
 

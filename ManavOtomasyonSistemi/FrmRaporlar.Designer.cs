@@ -26,6 +26,7 @@ namespace ManavOtomasyonSistemi
             this.pnlNakit = new System.Windows.Forms.Panel();
             this.lblNakitBaslik = new System.Windows.Forms.Label();
             this.lblNakit = new System.Windows.Forms.Label();
+            this.lblNakitParaUstu = new System.Windows.Forms.Label();
             this.pnlKart = new System.Windows.Forms.Panel();
             this.lblKartBaslik = new System.Windows.Forms.Label();
             this.lblKart = new System.Windows.Forms.Label();
@@ -109,6 +110,7 @@ namespace ManavOtomasyonSistemi
             this.pnlNakit.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlNakit.Controls.Add(this.lblNakit);
             this.pnlNakit.Controls.Add(this.lblNakitBaslik);
+            this.pnlNakit.Controls.Add(this.lblNakitParaUstu);
             this.pnlNakit.Location = new System.Drawing.Point(15, 55);
             this.pnlNakit.Name = "pnlNakit";
             this.pnlNakit.Size = new System.Drawing.Size(180, 80);
@@ -131,6 +133,16 @@ namespace ManavOtomasyonSistemi
             this.lblNakit.Name = "lblNakit";
             this.lblNakit.Text = "0,00 ₺";
             this.lblNakit.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            //
+            // lblNakitParaUstu
+            //
+            this.lblNakitParaUstu.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblNakitParaUstu.Font = new System.Drawing.Font("Segoe UI", 8F);
+            this.lblNakitParaUstu.ForeColor = System.Drawing.Color.DimGray;
+            this.lblNakitParaUstu.Name = "lblNakitParaUstu";
+            this.lblNakitParaUstu.Size = new System.Drawing.Size(178, 18);
+            this.lblNakitParaUstu.Text = "Verilen para üstü: 0,00 ₺";
+            this.lblNakitParaUstu.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             //
             // pnlKart
             //
@@ -360,6 +372,7 @@ namespace ManavOtomasyonSistemi
         private System.Windows.Forms.Panel pnlNakit;
         private System.Windows.Forms.Label lblNakitBaslik;
         private System.Windows.Forms.Label lblNakit;
+        private System.Windows.Forms.Label lblNakitParaUstu;
         private System.Windows.Forms.Panel pnlKart;
         private System.Windows.Forms.Label lblKartBaslik;
         private System.Windows.Forms.Label lblKart;

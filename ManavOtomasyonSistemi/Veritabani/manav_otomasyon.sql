@@ -47,12 +47,15 @@ CREATE TABLE urunler (
 ) ENGINE=InnoDB;
 
 -- 4. Satışlar (fiş)
+--    alinan_tutar / para_ustu yalnızca nakit satışta dolar; kartta NULL kalır.
 CREATE TABLE satislar (
     satis_id      INT UNSIGNED  NOT NULL AUTO_INCREMENT PRIMARY KEY,
     kullanici_id  INT UNSIGNED  NULL,
     satis_tarihi  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     odeme_turu    VARCHAR(20)   NOT NULL DEFAULT 'Nakit',
     toplam_tutar  DECIMAL(12,2) NOT NULL DEFAULT 0,
+    alinan_tutar  DECIMAL(12,2) NULL,
+    para_ustu     DECIMAL(12,2) NULL,
     FOREIGN KEY (kullanici_id) REFERENCES kullanicilar (kullanici_id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 

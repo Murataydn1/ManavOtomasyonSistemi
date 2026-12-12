@@ -9,6 +9,7 @@ namespace ManavOtomasyonSistemi.Validators
     public static class SatisValidator
     {
         public const string AlanMiktar = "Miktar";
+        public const string AlanAlinanTutar = "AlinanTutar";
 
         public static readonly string[] OdemeTurleri = { "Nakit", "Kart" };
 
@@ -34,6 +35,36 @@ namespace ManavOtomasyonSistemi.Validators
                     Bicim.Miktar(sepettekiMiktar, urun.OndalikliMi),
                     urun.Birim), AlanMiktar);
 
+            return IslemSonucu.Tamam();
+        }
+
+        /// <summary>Nakit ödemede müşteriden alınan tutar (DECIMAL(10,2) sınırında).</summary>
+        public const decimal MaxAlinanTutar = 99999999.99m;
+
+        /// <summary>
+        /// Nakit ödemede alınan tutarı okur ve toplamı karşılayıp karşılamadığına bakar.
+        /// "150", "150,50" ya da "150.50" kabul edilir.
+        /// </summary>
+        public static IslemSonucu AlinanTutarDogrula(string metin, decimal toplam, out decimal alinan)
+        {
+            metin = (metin ?? "").Trim().Replace('.', ',');
+            if (!decimal.TryParse(metin, NumberStyles.AllowDecimalPoint, Bicim.Tr, out alinan))
+                return IslemSonucu.Hata("Müşteriden alınan tutarı girin (örnek: 200).", AlanAlinanTutar);
+            return AlinanTutarDogrula(alinan, toplam);
+        }
+
+        /// <summary>Alınan tutarın kurallarını (sayı olarak) kontrol eder.</summary>
+        public static IslemSonucu AlinanTutarDogrula(decimal alinan, decimal toplam)
+        {
+            if (alinan <= 0)
+                return IslemSonucu.Hata("Müşteriden alınan tutarı girin (örnek: 200).", AlanAlinanTutar);
+            if (alinan != decimal.Round(alinan, 2))
+                return IslemSonucu.Hata("Tutar en fazla 2 ondalık hane olabilir.", AlanAlinanTutar);
+            if (alinan > MaxAlinanTutar)
+                return IslemSonucu.Hata("Tutar çok büyük.", AlanAlinanTutar);
+            if (alinan < toplam)
+                return IslemSonucu.Hata("Alınan tutar yetersiz. Eksik: " + Bicim.Para(toplam - alinan),
+                    AlanAlinanTutar);
             return IslemSonucu.Tamam();
         }
 

@@ -71,6 +71,12 @@
     <Compile Include="FrmSatis.Designer.cs">
       <DependentUpon>FrmSatis.cs</DependentUpon>
     </Compile>
+    <Compile Include="FrmNakitOdeme.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmNakitOdeme.Designer.cs">
+      <DependentUpon>FrmNakitOdeme.cs</DependentUpon>
+    </Compile>
     <Compile Include="FrmUrunYonetimi.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -139,6 +145,7 @@
     <None Include="App.config" />
     <None Include="Veritabani\manav_otomasyon.sql" />
     <None Include="Veritabani\guncelleme_rol_aktif.sql" />
+    <None Include="Veritabani\guncelleme_para_ustu.sql" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="MySql.Data">

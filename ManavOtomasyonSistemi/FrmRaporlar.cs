@@ -85,6 +85,7 @@ namespace ManavOtomasyonSistemi
             {
                 var ozet = RaporService.KasaOzetiGetir(dtpBaslangic.Value, dtpBitis.Value);
                 lblNakit.Text = Bicim.Para(ozet.Nakit);
+                lblNakitParaUstu.Text = "Verilen para üstü: " + Bicim.Para(ozet.VerilenParaUstu);
                 lblKart.Text = Bicim.Para(ozet.Kart);
                 lblCiro.Text = Bicim.Para(ozet.ToplamCiro);
                 lblFisSayisi.Text = ozet.FisSayisi.ToString(Bicim.Tr);
@@ -129,18 +130,27 @@ namespace ManavOtomasyonSistemi
         private void FisSutunlariniBicimle()
         {
             var s = dgvFisler.Columns;
-            s["Fiş No"].FillWeight = 12;
+            s["Fiş No"].FillWeight = 10;
             s["Fiş No"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            s["Tarih"].FillWeight = 28;
+            s["Tarih"].FillWeight = 22;
             s["Tarih"].DefaultCellStyle.Format = "dd.MM.yyyy HH:mm";
-            s["Kasiyer"].FillWeight = 28;
+            s["Kasiyer"].FillWeight = 22;
             s["Kasiyer"].Visible = !_kasiyer;           // kasiyer zaten yalnızca kendini görüyor
-            s["Ödeme"].FillWeight = 14;
+            s["Ödeme"].FillWeight = 11;
             s["Ödeme"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             s["Toplam"].FillWeight = 18;
             s["Toplam"].DefaultCellStyle.Format = "N2";
             s["Toplam"].DefaultCellStyle.FormatProvider = Bicim.Tr;
             s["Toplam"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+
+            // Nakit fişlerde alınan tutar ve para üstü; kartlı ve eski fişlerde boş görünür.
+            foreach (var ad in new[] { "Alınan", "Para Üstü" })
+            {
+                s[ad].FillWeight = 15;
+                s[ad].DefaultCellStyle.Format = "N2";
+                s[ad].DefaultCellStyle.FormatProvider = Bicim.Tr;
+                s[ad].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
         }
 
         private void dgvFisler_SelectionChanged(object sender, EventArgs e)

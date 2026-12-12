@@ -541,7 +541,19 @@ namespace ManavOtomasyonSistemi
             string odemeTuru = (string)((Button)sender).Tag;
             decimal toplam = GenelToplam();
 
-            if (MessageBox.Show(
+            // Nakitte alınan tutar ve para üstü pencerede hesaplanır (pencere onay yerine de geçer).
+            decimal? alinan = null, paraUstu = null;
+            if (odemeTuru == "Nakit")
+            {
+                using (var nakit = new FrmNakitOdeme(toplam))
+                {
+                    if (nakit.ShowDialog(this) != DialogResult.OK)
+                        return;
+                    alinan = nakit.AlinanTutar;
+                    paraUstu = nakit.ParaUstu;
+                }
+            }
+            else if (MessageBox.Show(
                     "Toplam " + Bicim.Para(toplam) + " " + odemeTuru.ToUpper(Bicim.Tr) +
                     " olarak tahsil edilsin mi?",
                     "Ödeme - " + odemeTuru, MessageBoxButtons.YesNo, MessageBoxIcon.Question)
@@ -560,7 +572,7 @@ namespace ManavOtomasyonSistemi
             Cursor = Cursors.WaitCursor;
             try
             {
-                satisId = SatisService.SatisYap(kalemler, odemeTuru);
+                satisId = SatisService.SatisYap(kalemler, odemeTuru, alinan);
             }
             catch (StokYetersizException ex)
             {
@@ -586,7 +598,11 @@ namespace ManavOtomasyonSistemi
                 "Satış tamamlandı.\n\n" +
                 "Fiş No: " + satisId + "\n" +
                 "Ödeme: " + odemeTuru + "\n" +
-                "Toplam: " + Bicim.Para(toplam),
+                "Toplam: " + Bicim.Para(toplam) +
+                (alinan.HasValue
+                    ? "\nAlınan: " + Bicim.Para(alinan.Value) +
+                      "\n\nPARA ÜSTÜ: " + Bicim.Para(paraUstu.Value)
+                    : ""),
                 "Satış Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
             _sepet.Clear();

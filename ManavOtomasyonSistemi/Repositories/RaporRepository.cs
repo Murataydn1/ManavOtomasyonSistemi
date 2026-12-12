@@ -72,7 +72,8 @@ namespace ManavOtomasyonSistemi.Repositories
                 using (var komut = new MySqlCommand { Connection = baglanti })
                 {
                     komut.CommandText =
-                        "SELECT s.odeme_turu, COUNT(*) AS fis, COALESCE(SUM(s.toplam_tutar), 0) AS tutar " +
+                        "SELECT s.odeme_turu, COUNT(*) AS fis, COALESCE(SUM(s.toplam_tutar), 0) AS tutar, " +
+                        "       COALESCE(SUM(s.alinan_tutar), 0) AS alinan, COALESCE(SUM(s.para_ustu), 0) AS para_ustu " +
                         "FROM satislar s" + Filtre(komut, baslangic, bitis) +
                         " GROUP BY s.odeme_turu;";
 
@@ -83,6 +84,8 @@ namespace ManavOtomasyonSistemi.Repositories
                             string tur = okuyucu.GetString("odeme_turu");
                             decimal tutar = okuyucu.GetDecimal("tutar");
                             ozet.FisSayisi += Convert.ToInt32(okuyucu["fis"]);
+                            ozet.AlinanNakit += okuyucu.GetDecimal("alinan");
+                            ozet.VerilenParaUstu += okuyucu.GetDecimal("para_ustu");
 
                             if (string.Equals(tur, "Kart", StringComparison.OrdinalIgnoreCase))
                                 ozet.Kart += tutar;
@@ -119,7 +122,8 @@ namespace ManavOtomasyonSistemi.Repositories
                 komut.CommandText =
                     "SELECT s.satis_id AS `Fiş No`, s.satis_tarihi AS `Tarih`, " +
                     "       COALESCE(k.ad_soyad, '(silinmiş kullanıcı)') AS `Kasiyer`, " +
-                    "       s.odeme_turu AS `Ödeme`, s.toplam_tutar AS `Toplam` " +
+                    "       s.odeme_turu AS `Ödeme`, s.toplam_tutar AS `Toplam`, " +
+                    "       s.alinan_tutar AS `Alınan`, s.para_ustu AS `Para Üstü` " +
                     "FROM satislar s " +
                     "LEFT JOIN kullanicilar k ON k.kullanici_id = s.kullanici_id" +
                     Filtre(komut, baslangic, bitis) +
