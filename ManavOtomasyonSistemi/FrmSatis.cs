@@ -30,6 +30,12 @@ namespace ManavOtomasyonSistemi
         private Urun _seciliUrun;
         private Button _virgulTusu;
 
+        // Ürün butonlarındaki küçük görseller (dosya adı -> görsel). Arama/filtrede
+        // diskten tekrar okunmasın diye saklanır; ürünler yeniden yüklenince boşaltılır.
+        private readonly Dictionary<string, Image> _gorselOnbellek = new Dictionary<string, Image>();
+        private const int GorselGenislik = 150;
+        private const int GorselYukseklik = 72;
+
         // Sepet: sütun adları istenen şemayla birebir
         private readonly DataTable _sepet = new DataTable("Sepet");
 
@@ -37,6 +43,7 @@ namespace ManavOtomasyonSistemi
         {
             InitializeComponent();
             txtArama.KeyDown += txtArama_KeyDown;
+            FormClosed += (s, e) => GorselOnbelleginiBosalt();
         }
 
         private void FrmSatis_Load(object sender, EventArgs e)
@@ -111,6 +118,7 @@ namespace ManavOtomasyonSistemi
         private void UrunleriYukle()
         {
             _urunler = SatisService.UrunleriGetir();
+            GorselOnbelleginiBosalt();   // görsel değişmiş olabilir
 
             // Seçili ürün varsa güncel stoklu nesneyle değiştir.
             if (_seciliUrun != null)
@@ -141,10 +149,11 @@ namespace ManavOtomasyonSistemi
 
             foreach (var urun in FiltrelenmisUrunler())
             {
+                var gorsel = UrunGorseli(urun);
                 var btn = new Button
                 {
                     Tag = urun,
-                    Size = new Size(165, 100),
+                    Size = new Size(165, 150),
                     Margin = new Padding(5),
                     Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
                     FlatStyle = FlatStyle.Flat,
@@ -154,6 +163,13 @@ namespace ManavOtomasyonSistemi
                            Bicim.Para(urun.SatisFiyati) + " / " + urun.Birim + "\n" +
                            "Stok: " + Bicim.Miktar(urun.Stok, urun.OndalikliMi) + " " + urun.Birim
                 };
+                if (gorsel != null)
+                {
+                    btn.Image = gorsel;
+                    btn.ImageAlign = ContentAlignment.TopCenter;
+                    btn.TextImageRelation = TextImageRelation.ImageAboveText;
+                    btn.Padding = new Padding(0, 4, 0, 2);
+                }
                 btn.FlatAppearance.BorderColor = Color.Silver;
                 btn.Click += (s, e) => UrunSec((Urun)((Button)s).Tag);
                 flpUrunler.Controls.Add(btn);
@@ -172,6 +188,28 @@ namespace ManavOtomasyonSistemi
 
             flpUrunler.ResumeLayout();
             UrunRenkleriniGuncelle();
+        }
+
+        /// <summary>Ürünün buton görseli (önbellekten); görseli yoksa null.</summary>
+        private Image UrunGorseli(Urun urun)
+        {
+            if (string.IsNullOrEmpty(urun.Gorsel)) return null;
+            if (!_gorselOnbellek.TryGetValue(urun.Gorsel, out var gorsel))
+            {
+                gorsel = GorselYardimcisi.Yukle(urun.Gorsel, GorselGenislik, GorselYukseklik);
+                _gorselOnbellek[urun.Gorsel] = gorsel;   // bulunamadıysa null saklanır, tekrar denenmez
+            }
+            return gorsel;
+        }
+
+        private void GorselOnbelleginiBosalt()
+        {
+            // Önce butonlardan ayır, sonra serbest bırak
+            foreach (var btn in flpUrunler.Controls.OfType<Button>())
+                btn.Image = null;
+            foreach (var gorsel in _gorselOnbellek.Values)
+                gorsel?.Dispose();
+            _gorselOnbellek.Clear();
         }
 
         private void UrunRenkleriniGuncelle()

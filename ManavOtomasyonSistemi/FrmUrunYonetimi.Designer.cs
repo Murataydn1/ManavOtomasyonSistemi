@@ -42,7 +42,12 @@ namespace ManavOtomasyonSistemi
             this.btnGuncelle = new System.Windows.Forms.Button();
             this.btnSil = new System.Windows.Forms.Button();
             this.btnKapat = new System.Windows.Forms.Button();
+            this.picGorsel = new System.Windows.Forms.PictureBox();
+            this.btnGorselSec = new System.Windows.Forms.Button();
+            this.btnGorselKaldir = new System.Windows.Forms.Button();
+            this.lblGorselBilgi = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.dgvUrunler)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picGorsel)).BeginInit();
             this.grpBilgiler.SuspendLayout();
             this.SuspendLayout();
             //
@@ -85,7 +90,7 @@ namespace ManavOtomasyonSistemi
             this.dgvUrunler.ReadOnly = true;
             this.dgvUrunler.RowHeadersVisible = false;
             this.dgvUrunler.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvUrunler.Size = new System.Drawing.Size(640, 460);
+            this.dgvUrunler.Size = new System.Drawing.Size(640, 580);
             this.dgvUrunler.TabIndex = 1;
             this.dgvUrunler.SelectionChanged += new System.EventHandler(this.dgvUrunler_SelectionChanged);
             //
@@ -110,9 +115,13 @@ namespace ManavOtomasyonSistemi
             this.grpBilgiler.Controls.Add(this.btnEkle);
             this.grpBilgiler.Controls.Add(this.btnGuncelle);
             this.grpBilgiler.Controls.Add(this.btnSil);
+            this.grpBilgiler.Controls.Add(this.picGorsel);
+            this.grpBilgiler.Controls.Add(this.btnGorselSec);
+            this.grpBilgiler.Controls.Add(this.btnGorselKaldir);
+            this.grpBilgiler.Controls.Add(this.lblGorselBilgi);
             this.grpBilgiler.Location = new System.Drawing.Point(670, 39);
             this.grpBilgiler.Name = "grpBilgiler";
-            this.grpBilgiler.Size = new System.Drawing.Size(315, 466);
+            this.grpBilgiler.Size = new System.Drawing.Size(315, 586);
             this.grpBilgiler.TabIndex = 2;
             this.grpBilgiler.TabStop = false;
             this.grpBilgiler.Text = "Ürün Bilgileri";
@@ -245,7 +254,7 @@ namespace ManavOtomasyonSistemi
             //
             // btnYeni
             //
-            this.btnYeni.Location = new System.Drawing.Point(15, 355);
+            this.btnYeni.Location = new System.Drawing.Point(15, 475);
             this.btnYeni.Name = "btnYeni";
             this.btnYeni.Size = new System.Drawing.Size(137, 38);
             this.btnYeni.TabIndex = 7;
@@ -258,7 +267,7 @@ namespace ManavOtomasyonSistemi
             this.btnEkle.BackColor = System.Drawing.Color.ForestGreen;
             this.btnEkle.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnEkle.ForeColor = System.Drawing.Color.White;
-            this.btnEkle.Location = new System.Drawing.Point(163, 355);
+            this.btnEkle.Location = new System.Drawing.Point(163, 475);
             this.btnEkle.Name = "btnEkle";
             this.btnEkle.Size = new System.Drawing.Size(137, 38);
             this.btnEkle.TabIndex = 8;
@@ -268,7 +277,7 @@ namespace ManavOtomasyonSistemi
             //
             // btnGuncelle
             //
-            this.btnGuncelle.Location = new System.Drawing.Point(15, 403);
+            this.btnGuncelle.Location = new System.Drawing.Point(15, 523);
             this.btnGuncelle.Name = "btnGuncelle";
             this.btnGuncelle.Size = new System.Drawing.Size(137, 38);
             this.btnGuncelle.TabIndex = 9;
@@ -281,7 +290,7 @@ namespace ManavOtomasyonSistemi
             this.btnSil.BackColor = System.Drawing.Color.Firebrick;
             this.btnSil.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSil.ForeColor = System.Drawing.Color.White;
-            this.btnSil.Location = new System.Drawing.Point(163, 403);
+            this.btnSil.Location = new System.Drawing.Point(163, 523);
             this.btnSil.Name = "btnSil";
             this.btnSil.Size = new System.Drawing.Size(137, 38);
             this.btnSil.TabIndex = 10;
@@ -289,10 +298,51 @@ namespace ManavOtomasyonSistemi
             this.btnSil.UseVisualStyleBackColor = false;
             this.btnSil.Click += new System.EventHandler(this.btnSil_Click);
             //
+            // picGorsel
+            //
+            this.picGorsel.BackColor = System.Drawing.Color.WhiteSmoke;
+            this.picGorsel.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.picGorsel.Location = new System.Drawing.Point(15, 345);
+            this.picGorsel.Name = "picGorsel";
+            this.picGorsel.Size = new System.Drawing.Size(110, 110);
+            this.picGorsel.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picGorsel.TabIndex = 11;
+            this.picGorsel.TabStop = false;
+            //
+            // btnGorselSec
+            //
+            this.btnGorselSec.Location = new System.Drawing.Point(135, 345);
+            this.btnGorselSec.Name = "btnGorselSec";
+            this.btnGorselSec.Size = new System.Drawing.Size(165, 32);
+            this.btnGorselSec.TabIndex = 12;
+            this.btnGorselSec.Text = "Görsel Seç...";
+            this.btnGorselSec.UseVisualStyleBackColor = true;
+            this.btnGorselSec.Click += new System.EventHandler(this.btnGorselSec_Click);
+            //
+            // btnGorselKaldir
+            //
+            this.btnGorselKaldir.Location = new System.Drawing.Point(135, 385);
+            this.btnGorselKaldir.Name = "btnGorselKaldir";
+            this.btnGorselKaldir.Size = new System.Drawing.Size(165, 32);
+            this.btnGorselKaldir.TabIndex = 13;
+            this.btnGorselKaldir.Text = "Görseli Kaldır";
+            this.btnGorselKaldir.UseVisualStyleBackColor = true;
+            this.btnGorselKaldir.Click += new System.EventHandler(this.btnGorselKaldir_Click);
+            //
+            // lblGorselBilgi
+            //
+            this.lblGorselBilgi.Font = new System.Drawing.Font("Segoe UI", 8F);
+            this.lblGorselBilgi.ForeColor = System.Drawing.Color.DimGray;
+            this.lblGorselBilgi.Location = new System.Drawing.Point(135, 421);
+            this.lblGorselBilgi.Name = "lblGorselBilgi";
+            this.lblGorselBilgi.Size = new System.Drawing.Size(165, 34);
+            this.lblGorselBilgi.TabIndex = 14;
+            this.lblGorselBilgi.Text = "Görsel yok";
+            //
             // btnKapat
             //
             this.btnKapat.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.btnKapat.Location = new System.Drawing.Point(860, 515);
+            this.btnKapat.Location = new System.Drawing.Point(860, 635);
             this.btnKapat.Name = "btnKapat";
             this.btnKapat.Size = new System.Drawing.Size(125, 32);
             this.btnKapat.TabIndex = 3;
@@ -306,7 +356,7 @@ namespace ManavOtomasyonSistemi
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;
             this.CancelButton = this.btnKapat;
-            this.ClientSize = new System.Drawing.Size(1000, 560);
+            this.ClientSize = new System.Drawing.Size(1000, 680);
             this.Controls.Add(this.btnKapat);
             this.Controls.Add(this.grpBilgiler);
             this.Controls.Add(this.dgvUrunler);
@@ -322,6 +372,7 @@ namespace ManavOtomasyonSistemi
             this.Load += new System.EventHandler(this.FrmUrunYonetimi_Load);
             this.Shown += new System.EventHandler(this.FrmUrunYonetimi_Shown);
             ((System.ComponentModel.ISupportInitialize)(this.dgvUrunler)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picGorsel)).EndInit();
             this.grpBilgiler.ResumeLayout(false);
             this.grpBilgiler.PerformLayout();
             this.ResumeLayout(false);
@@ -332,6 +383,10 @@ namespace ManavOtomasyonSistemi
         #endregion
 
         private System.Windows.Forms.Label lblArama;
+        private System.Windows.Forms.PictureBox picGorsel;
+        private System.Windows.Forms.Button btnGorselSec;
+        private System.Windows.Forms.Button btnGorselKaldir;
+        private System.Windows.Forms.Label lblGorselBilgi;
         private System.Windows.Forms.TextBox txtArama;
         private System.Windows.Forms.Label lblKayitSayisi;
         private System.Windows.Forms.DataGridView dgvUrunler;

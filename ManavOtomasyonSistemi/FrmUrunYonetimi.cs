@@ -28,10 +28,16 @@ namespace ManavOtomasyonSistemi
         private bool _yukleniyor;
         private bool _personel;           // Personel modu
 
+        // Görsel: kayıtlı dosya adı + kaydedilmeyi bekleyen değişiklik
+        private string _seciliGorsel;      // veritabanındaki dosya adı (yoksa null)
+        private string _yeniGorselKaynak;  // yeni seçilen dosyanın yolu (Ekle/Güncelle'de kopyalanır)
+        private bool _gorselKaldir;        // Güncelle'de görsel kaldırılsın mı
+
         public FrmUrunYonetimi()
         {
             InitializeComponent();
             dgvUrunler.CellFormatting += dgvUrunler_CellFormatting;
+            FormClosed += (s, e) => picGorsel.Image?.Dispose();
         }
 
         private void FrmUrunYonetimi_Load(object sender, EventArgs e)
@@ -98,6 +104,10 @@ namespace ManavOtomasyonSistemi
             btnSil.Enabled = !_personel && urunSecili;
             btnStokEkle.Visible = urunSecili;
             txtStok.Enabled = true;
+
+            // Personel yeni ürüne görsel ekleyebilir; mevcut ürünün görselini yalnızca yönetici değiştirir.
+            // (Görseli Kaldır düğmesi GorselGoster'de ayarlanır.)
+            btnGorselSec.Enabled = bilgiDuzenlenebilir;
         }
 
         private void FrmUrunYonetimi_Shown(object sender, EventArgs e)
@@ -155,6 +165,7 @@ namespace ManavOtomasyonSistemi
         {
             var s = dgvUrunler.Columns;
             s["kategori_id"].Visible = false;
+            s["gorsel"].Visible = false;
 
             s["Ürün ID"].FillWeight = 10;
             s["Ürün ID"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
@@ -273,6 +284,12 @@ namespace ManavOtomasyonSistemi
             lblMevcutStok.Visible = true;
             lblStok.Text = "Gelen Mal (stoğa eklenecek):";
             txtStok.Clear();
+
+            _seciliGorsel = kayit["gorsel"] as string;   // DBNull -> null
+            _yeniGorselKaynak = null;
+            _gorselKaldir = false;
+            GorselGoster();
+
             ButonlariAyarla(urunSecili: true);
         }
 
@@ -293,7 +310,82 @@ namespace ManavOtomasyonSistemi
             lblMod.Text = _personel ? "Yeni ürün (fiyatı yönetici girecek)" : "Yeni ürün";
             lblStok.Text = "Başlangıç Stok Miktarı:";
 
+            _seciliGorsel = null;
+            _yeniGorselKaynak = null;
+            _gorselKaldir = false;
+            GorselGoster();
+
             ButonlariAyarla(urunSecili: false);
+        }
+
+        // ============================================================ Görsel
+
+        /// <summary>Kayıtlı ya da yeni seçilmiş görseli önizler, durumu yazar.</summary>
+        private void GorselGoster()
+        {
+            var eski = picGorsel.Image;
+            picGorsel.Image = null;
+            eski?.Dispose();
+
+            int g = picGorsel.Width, y = picGorsel.Height;
+            if (_yeniGorselKaynak != null)
+            {
+                picGorsel.Image = GorselYardimcisi.OnizlemeYukle(_yeniGorselKaynak, g, y);
+                lblGorselBilgi.Text = _seciliId.HasValue
+                    ? "Yeni görsel seçildi.\nGüncelle'ye basınca kaydedilir."
+                    : "Görsel seçildi.\nEkle'ye basınca kaydedilir.";
+                lblGorselBilgi.ForeColor = System.Drawing.Color.SteelBlue;
+            }
+            else if (_gorselKaldir)
+            {
+                lblGorselBilgi.Text = "Görsel kaldırılacak.\nGüncelle'ye basın.";
+                lblGorselBilgi.ForeColor = System.Drawing.Color.Firebrick;
+            }
+            else if (_seciliGorsel != null)
+            {
+                picGorsel.Image = GorselYardimcisi.Yukle(_seciliGorsel, g, y);
+                lblGorselBilgi.Text = picGorsel.Image != null ? "Kayıtlı görsel" : "Görsel dosyası bulunamadı.";
+                lblGorselBilgi.ForeColor = picGorsel.Image != null ? System.Drawing.Color.DimGray
+                                                                   : System.Drawing.Color.DarkOrange;
+            }
+            else
+            {
+                lblGorselBilgi.Text = "Görsel yok";
+                lblGorselBilgi.ForeColor = System.Drawing.Color.DimGray;
+            }
+
+            bool duzenlenebilir = !_seciliId.HasValue || !_personel;
+            btnGorselKaldir.Enabled = duzenlenebilir &&
+                                      (picGorsel.Image != null || _yeniGorselKaynak != null ||
+                                       (_seciliGorsel != null && !_gorselKaldir));
+        }
+
+        private void btnGorselSec_Click(object sender, EventArgs e)
+        {
+            using (var dialog = new OpenFileDialog
+            {
+                Title = "Ürün Görseli Seç",
+                Filter = GorselYardimcisi.DosyaFiltresi,
+                Multiselect = false
+            })
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                if (!Goster(UrunValidator.GorselDogrula(dialog.FileName))) return;
+
+                _yeniGorselKaynak = dialog.FileName;
+                _gorselKaldir = false;
+                GorselGoster();
+            }
+        }
+
+        /// <summary>Yeni seçim varsa onu geri alır; yoksa kayıtlı görseli kaldırmak üzere işaretler.</summary>
+        private void btnGorselKaldir_Click(object sender, EventArgs e)
+        {
+            if (_yeniGorselKaynak != null)
+                _yeniGorselKaynak = null;
+            else if (_seciliGorsel != null)
+                _gorselKaldir = true;
+            GorselGoster();
         }
 
         private bool KgMi => (string)cmbBirim.SelectedItem == "kg";
@@ -377,7 +469,7 @@ namespace ManavOtomasyonSistemi
             IslemSonucu sonuc;
             try
             {
-                sonuc = UrunService.Ekle(ad, kategoriId, birim, alis, satis, stok);
+                sonuc = UrunService.Ekle(ad, kategoriId, birim, alis, satis, stok, _yeniGorselKaynak);
             }
             catch (Exception ex)
             {
@@ -402,7 +494,8 @@ namespace ManavOtomasyonSistemi
             IslemSonucu sonuc;
             try
             {
-                sonuc = UrunService.Guncelle(id, ad, kategoriId, birim, alis, satis, _seciliStok);
+                sonuc = UrunService.Guncelle(id, ad, kategoriId, birim, alis, satis, _seciliStok,
+                                             _yeniGorselKaynak, _gorselKaldir);
             }
             catch (Exception ex)
             {
@@ -520,6 +613,7 @@ namespace ManavOtomasyonSistemi
                 case UrunValidator.AlanAlisFiyati: odak = txtAlisFiyati; break;
                 case UrunValidator.AlanSatisFiyati: odak = txtSatisFiyati; break;
                 case UrunValidator.AlanStok: odak = txtStok; break;
+                case UrunValidator.AlanGorsel: odak = btnGorselSec; break;
             }
             return Uyar(sonuc.Mesaj, odak);
         }

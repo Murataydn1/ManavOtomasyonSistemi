@@ -43,6 +43,7 @@ CREATE TABLE urunler (
     alis_fiyati   DECIMAL(10,2) NOT NULL DEFAULT 0,
     satis_fiyati  DECIMAL(10,2) NOT NULL DEFAULT 0,
     stok          DECIMAL(10,3) NOT NULL DEFAULT 0,
+    gorsel        VARCHAR(255)  NULL,   -- Gorseller klasöründeki dosya adı
     FOREIGN KEY (kategori_id) REFERENCES kategoriler (kategori_id)
 ) ENGINE=InnoDB;
 

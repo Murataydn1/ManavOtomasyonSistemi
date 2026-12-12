@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.IO;
 using ManavOtomasyonSistemi.Helpers;
 using ManavOtomasyonSistemi.Models;
 using ManavOtomasyonSistemi.Repositories;
@@ -15,6 +16,9 @@ namespace ManavOtomasyonSistemi.Validators
         public const string AlanAlisFiyati = "AlisFiyati";
         public const string AlanSatisFiyati = "SatisFiyati";
         public const string AlanStok = "Stok";
+        public const string AlanGorsel = "Gorsel";
+
+        public const long MaxGorselBoyutu = 10 * 1024 * 1024;   // 10 MB
 
         public const decimal MaxFiyat = 99999999.99m;   // DECIMAL(10,2)
         public const decimal MaxStok = 9999999.999m;    // DECIMAL(10,3)
@@ -78,6 +82,26 @@ namespace ManavOtomasyonSistemi.Validators
                                            : "adet / demet için tam sayı girin.", AlanStok);
             if (miktar > MaxStok)
                 return IslemSonucu.Hata("Stok miktarı çok büyük.", AlanStok);
+            return IslemSonucu.Tamam();
+        }
+
+        /// <summary>Seçilen görsel dosyasının uzantısını, boyutunu ve açılabilirliğini kontrol eder.</summary>
+        public static IslemSonucu GorselDogrula(string yol)
+        {
+            if (string.IsNullOrWhiteSpace(yol) || !File.Exists(yol))
+                return IslemSonucu.Hata("Seçilen görsel dosyası bulunamadı.", AlanGorsel);
+
+            string uzanti = Path.GetExtension(yol).ToLowerInvariant();
+            if (Array.IndexOf(GorselYardimcisi.Uzantilar, uzanti) < 0)
+                return IslemSonucu.Hata("Yalnızca JPG, PNG, BMP veya GIF görsel seçilebilir.", AlanGorsel);
+
+            if (new FileInfo(yol).Length > MaxGorselBoyutu)
+                return IslemSonucu.Hata("Görsel en fazla 10 MB olabilir.", AlanGorsel);
+
+            using (var deneme = GorselYardimcisi.OnizlemeYukle(yol, 16, 16))
+                if (deneme == null)
+                    return IslemSonucu.Hata("Dosya açılamadı; geçerli bir görsel değil.", AlanGorsel);
+
             return IslemSonucu.Tamam();
         }
 

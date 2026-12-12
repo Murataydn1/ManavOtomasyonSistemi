@@ -39,7 +39,8 @@ namespace ManavOtomasyonSistemi.Repositories
                 "       u.alis_fiyati  AS `Alış Fiyatı`, " +
                 "       u.satis_fiyati AS `Satış Fiyatı`, " +
                 "       u.stok         AS `Mevcut Stok`, " +
-                "       u.kategori_id  AS `kategori_id` " +
+                "       u.kategori_id  AS `kategori_id`, " +
+                "       u.gorsel       AS `gorsel` " +
                 "FROM urunler u " +
                 "INNER JOIN kategoriler k ON k.kategori_id = u.kategori_id " +
                 "ORDER BY u.urun_adi;";
@@ -55,7 +56,7 @@ namespace ManavOtomasyonSistemi.Repositories
 
         /// <summary>Yeni ürün ekler (Yönetici veya Personel; Personel'de fiyatlar 0). Aynı isimde ürün varsa false döner.</summary>
         public static bool Ekle(string urunAdi, uint kategoriId, string birim,
-                                decimal alisFiyati, decimal satisFiyati, decimal stok)
+                                decimal alisFiyati, decimal satisFiyati, decimal stok, string gorsel = null)
         {
             // Personel de yeni ürün ekleyebilir ama fiyat giremez: ürün 0 fiyatla
             // "Fiyat bekliyor" olarak kaydedilir ve yönetici fiyatı girene kadar satılamaz.
@@ -66,8 +67,8 @@ namespace ManavOtomasyonSistemi.Repositories
                 satisFiyati = 0;
             }
             const string sql =
-                "INSERT INTO urunler (urun_adi, kategori_id, birim, alis_fiyati, satis_fiyati, stok) " +
-                "VALUES (@ad, @kategoriId, @birim, @alis, @satis, @stok);";
+                "INSERT INTO urunler (urun_adi, kategori_id, birim, alis_fiyati, satis_fiyati, stok, gorsel) " +
+                "VALUES (@ad, @kategoriId, @birim, @alis, @satis, @stok, @gorsel);";
             try
             {
                 using (var baglanti = Veritabani.BaglantiAc())
@@ -79,6 +80,7 @@ namespace ManavOtomasyonSistemi.Repositories
                     komut.Parameters.AddWithValue("@alis", alisFiyati);
                     komut.Parameters.AddWithValue("@satis", satisFiyati);
                     komut.Parameters.AddWithValue("@stok", stok);
+                    komut.Parameters.AddWithValue("@gorsel", (object)gorsel ?? DBNull.Value);
                     komut.ExecuteNonQuery();
                 }
                 return true;
@@ -94,12 +96,12 @@ namespace ManavOtomasyonSistemi.Repositories
         /// Ad başka bir üründe varsa false döner.
         /// </summary>
         public static bool Guncelle(uint urunId, string urunAdi, uint kategoriId, string birim,
-                                    decimal alisFiyati, decimal satisFiyati)
+                                    decimal alisFiyati, decimal satisFiyati, string gorsel)
         {
             YoneticiGerekli();
             const string sql =
                 "UPDATE urunler SET urun_adi = @ad, kategori_id = @kategoriId, birim = @birim, " +
-                "alis_fiyati = @alis, satis_fiyati = @satis WHERE urun_id = @id;";
+                "alis_fiyati = @alis, satis_fiyati = @satis, gorsel = @gorsel WHERE urun_id = @id;";
             try
             {
                 using (var baglanti = Veritabani.BaglantiAc())
@@ -111,6 +113,7 @@ namespace ManavOtomasyonSistemi.Repositories
                     komut.Parameters.AddWithValue("@birim", birim);
                     komut.Parameters.AddWithValue("@alis", alisFiyati);
                     komut.Parameters.AddWithValue("@satis", satisFiyati);
+                    komut.Parameters.AddWithValue("@gorsel", (object)gorsel ?? DBNull.Value);
                     komut.ExecuteNonQuery();
                 }
                 return true;
@@ -118,6 +121,17 @@ namespace ManavOtomasyonSistemi.Repositories
             catch (MySqlException ex) when (ex.Number == (int)MySqlErrorCode.DuplicateKeyEntry)
             {
                 return false;
+            }
+        }
+
+        /// <summary>Ürünün kayıtlı görsel dosya adı (yoksa null).</summary>
+        public static string GorselGetir(uint urunId)
+        {
+            using (var baglanti = Veritabani.BaglantiAc())
+            using (var komut = new MySqlCommand("SELECT gorsel FROM urunler WHERE urun_id = @id;", baglanti))
+            {
+                komut.Parameters.AddWithValue("@id", urunId);
+                return komut.ExecuteScalar() as string;
             }
         }
 

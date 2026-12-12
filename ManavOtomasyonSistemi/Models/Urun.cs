@@ -11,6 +11,9 @@ namespace ManavOtomasyonSistemi.Models
         public decimal SatisFiyati { get; set; }
         public decimal Stok { get; set; }
 
+        /// <summary>Gorseller klasöründeki dosya adı; görseli yoksa null.</summary>
+        public string Gorsel { get; set; }
+
         /// <summary>Sadece 'kg' ondalıklı miktar alır; adet ve demet tam sayıdır.</summary>
         public bool OndalikliMi => string.Equals(Birim, "kg", StringComparison.OrdinalIgnoreCase);
     }

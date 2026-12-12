@@ -91,6 +91,7 @@
     </Compile>
     <Compile Include="Data\Veritabani.cs" />
     <Compile Include="Helpers\Bicim.cs" />
+    <Compile Include="Helpers\GorselYardimcisi.cs" />
     <Compile Include="Models\GirisSonucu.cs" />
     <Compile Include="Models\KasaOzeti.cs" />
     <Compile Include="Models\Kategori.cs" />
@@ -146,6 +147,7 @@
     <None Include="Veritabani\manav_otomasyon.sql" />
     <None Include="Veritabani\guncelleme_rol_aktif.sql" />
     <None Include="Veritabani\guncelleme_para_ustu.sql" />
+    <None Include="Veritabani\guncelleme_urun_gorsel.sql" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="MySql.Data">

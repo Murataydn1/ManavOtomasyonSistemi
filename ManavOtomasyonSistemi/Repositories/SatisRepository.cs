@@ -43,7 +43,7 @@ namespace ManavOtomasyonSistemi.Repositories
             var liste = new List<Urun>();
             using (var baglanti = Veritabani.BaglantiAc())
             using (var komut = new MySqlCommand(
-                "SELECT urun_id, urun_adi, kategori_id, birim, satis_fiyati, stok " +
+                "SELECT urun_id, urun_adi, kategori_id, birim, satis_fiyati, stok, gorsel " +
                 "FROM urunler WHERE satis_fiyati > 0 ORDER BY urun_adi;", baglanti))
             using (var okuyucu = komut.ExecuteReader())
             {
@@ -56,7 +56,8 @@ namespace ManavOtomasyonSistemi.Repositories
                         KategoriId = okuyucu.GetUInt32("kategori_id"),
                         Birim = okuyucu.GetString("birim"),
                         SatisFiyati = okuyucu.GetDecimal("satis_fiyati"),
-                        Stok = okuyucu.GetDecimal("stok")
+                        Stok = okuyucu.GetDecimal("stok"),
+                        Gorsel = okuyucu.IsDBNull(okuyucu.GetOrdinal("gorsel")) ? null : okuyucu.GetString("gorsel")
                     });
                 }
             }
