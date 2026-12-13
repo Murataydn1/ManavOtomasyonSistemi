@@ -5,29 +5,42 @@ namespace ManavOtomasyonSistemi.Security
 {
     /// <summary>
     /// Şifre hash işlemleri: tuzlanmış PBKDF2-SHA256
-    /// (100.000 iterasyon, 16 bayt tuz, 32 bayt hash, Base64).
+    /// (100.000 iterasyon, 16 bayt tuz, 32 bayt hash).
+    /// Veritabanında tek sütunda "tuzBase64:hashBase64" biçiminde saklanır;
+    /// tuz her kullanıcıya özel rastgele üretilir ve doğrulamada bu metinden okunur.
     /// </summary>
     public static class SifreYardimcisi
     {
         private const int TuzUzunlugu = 16;
         private const int HashUzunlugu = 32;
         private const int Iterasyon = 100000;
+        private const char Ayrac = ':';   // Base64 içinde geçmez
 
-        /// <summary>Yeni rastgele tuz üretir ve şifreyi hashler (ikisi de Base64).</summary>
-        public static (string tuz, string hash) Hashle(string sifre)
+        /// <summary>Yeni rastgele tuz üretir, şifreyi hashler ve "tuz:hash" metnini döner.</summary>
+        public static string Hashle(string sifre)
         {
             var tuz = new byte[TuzUzunlugu];
             using (var rng = RandomNumberGenerator.Create())
                 rng.GetBytes(tuz);
-            return (Convert.ToBase64String(tuz), Convert.ToBase64String(HashHesapla(sifre, tuz)));
+            return Convert.ToBase64String(tuz) + Ayrac + Convert.ToBase64String(HashHesapla(sifre, tuz));
         }
 
-        /// <summary>Girilen şifreyi kayıtlı tuz + hash ile sabit sürede karşılaştırır.</summary>
-        public static bool Dogrula(string sifre, string tuzBase64, string hashBase64)
+        /// <summary>Girilen şifreyi kayıtlı "tuz:hash" metniyle sabit sürede karşılaştırır.</summary>
+        public static bool Dogrula(string sifre, string kayitli)
         {
-            byte[] tuz = Convert.FromBase64String(tuzBase64);
-            byte[] kayitliHash = Convert.FromBase64String(hashBase64);
-            return SabitSurelikEsit(HashHesapla(sifre, tuz), kayitliHash);
+            if (string.IsNullOrEmpty(kayitli)) return false;
+            string[] parcalar = kayitli.Split(Ayrac);
+            if (parcalar.Length != 2) return false;
+            try
+            {
+                byte[] tuz = Convert.FromBase64String(parcalar[0]);
+                byte[] kayitliHash = Convert.FromBase64String(parcalar[1]);
+                return SabitSurelikEsit(HashHesapla(sifre, tuz), kayitliHash);
+            }
+            catch (FormatException)
+            {
+                return false;   // bozuk kayıt: giriş reddedilir
+            }
         }
 
         private static byte[] HashHesapla(string sifre, byte[] tuz)

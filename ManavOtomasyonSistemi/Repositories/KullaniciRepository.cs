@@ -9,10 +9,11 @@ namespace ManavOtomasyonSistemi.Repositories
 {
     /// <summary>
     /// "kullanicilar" tablosu üzerindeki tüm işlemler.
-    /// Sütunlar: kullanici_id, kullanici_adi, ad_soyad, sifre_tuz, sifre_hash,
+    /// Sütunlar: kullanici_id, kullanici_adi, ad_soyad, sifre_hash,
     ///           rol, aktif, son_giris.
     /// Şifreler tuzlanmış PBKDF2-SHA256 hash'i olarak tutulur
-    /// (100.000 iterasyon, 16 bayt tuz, 32 bayt hash, Base64).
+    /// (100.000 iterasyon, 16 bayt tuz, 32 bayt hash); tuz ve hash tek
+    /// sifre_hash sütununda "tuz:hash" olarak durur.
     /// Veritabanı hataları MySqlException olarak yukarı iletilir.
     /// </summary>
     public static class KullaniciRepository
@@ -27,13 +28,13 @@ namespace ManavOtomasyonSistemi.Repositories
         {
             kullanici = null;
             const string sql =
-                "SELECT kullanici_id, kullanici_adi, ad_soyad, rol, aktif, sifre_tuz, sifre_hash " +
+                "SELECT kullanici_id, kullanici_adi, ad_soyad, rol, aktif, sifre_hash " +
                 "FROM kullanicilar WHERE kullanici_adi = @kullaniciAdi;";
 
             using (var baglanti = Veritabani.BaglantiAc())
             {
                 Kullanici bulunan;
-                string tuz, kayitliHash;
+                string kayitliSifre;
 
                 using (var komut = new MySqlCommand(sql, baglanti))
                 {
@@ -51,12 +52,11 @@ namespace ManavOtomasyonSistemi.Repositories
                             Rol = okuyucu.GetString("rol"),
                             AktifMi = okuyucu.GetBoolean("aktif")
                         };
-                        tuz = okuyucu.GetString("sifre_tuz");
-                        kayitliHash = okuyucu.GetString("sifre_hash");
+                        kayitliSifre = okuyucu.GetString("sifre_hash");
                     }
                 }
 
-                if (!SifreYardimcisi.Dogrula(sifre, tuz, kayitliHash))
+                if (!SifreYardimcisi.Dogrula(sifre, kayitliSifre))
                     return GirisSonucu.HataliBilgi;
 
                 if (bulunan.Rol == Roller.Yetkisiz)
@@ -102,10 +102,10 @@ namespace ManavOtomasyonSistemi.Repositories
         /// <summary>Yeni kullanıcı ekler. Kullanıcı adı zaten varsa false döner.</summary>
         public static bool Ekle(string kullaniciAdi, string adSoyad, string sifre, string rol)
         {
-            var (tuz, hash) = SifreYardimcisi.Hashle(sifre);
+            string sifreHash = SifreYardimcisi.Hashle(sifre);
             const string sql =
-                "INSERT INTO kullanicilar (kullanici_adi, ad_soyad, sifre_tuz, sifre_hash, rol, aktif) " +
-                "VALUES (@kullaniciAdi, @adSoyad, @tuz, @hash, @rol, 1);";
+                "INSERT INTO kullanicilar (kullanici_adi, ad_soyad, sifre_hash, rol, aktif) " +
+                "VALUES (@kullaniciAdi, @adSoyad, @hash, @rol, 1);";
 
             try
             {
@@ -114,8 +114,7 @@ namespace ManavOtomasyonSistemi.Repositories
                 {
                     komut.Parameters.AddWithValue("@kullaniciAdi", kullaniciAdi);
                     komut.Parameters.AddWithValue("@adSoyad", adSoyad);
-                    komut.Parameters.AddWithValue("@tuz", tuz);
-                    komut.Parameters.AddWithValue("@hash", hash);
+                    komut.Parameters.AddWithValue("@hash", sifreHash);
                     komut.Parameters.AddWithValue("@rol", rol);
                     komut.ExecuteNonQuery();
                 }
@@ -136,7 +135,7 @@ namespace ManavOtomasyonSistemi.Repositories
             bool sifreDegisecek = !string.IsNullOrEmpty(yeniSifre);
             string sql =
                 "UPDATE kullanicilar SET kullanici_adi = @kullaniciAdi, ad_soyad = @adSoyad, rol = @rol" +
-                (sifreDegisecek ? ", sifre_tuz = @tuz, sifre_hash = @hash" : "") +
+                (sifreDegisecek ? ", sifre_hash = @hash" : "") +
                 " WHERE kullanici_id = @id;";
 
             try
@@ -150,9 +149,7 @@ namespace ManavOtomasyonSistemi.Repositories
                     komut.Parameters.AddWithValue("@rol", rol);
                     if (sifreDegisecek)
                     {
-                        var (tuz, hash) = SifreYardimcisi.Hashle(yeniSifre);
-                        komut.Parameters.AddWithValue("@tuz", tuz);
-                        komut.Parameters.AddWithValue("@hash", hash);
+                        komut.Parameters.AddWithValue("@hash", SifreYardimcisi.Hashle(yeniSifre));
                     }
                     komut.ExecuteNonQuery();
                 }
