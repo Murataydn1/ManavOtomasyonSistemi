@@ -17,6 +17,25 @@ namespace ManavOtomasyonSistemi
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
+            // Veritabanını kur / eksiklerini tamamla (veri silmez). Başka bir
+            // bilgisayarda phpMyAdmin'e girmeye gerek kalmaz; WAMP açık olması yeter.
+            while (true)
+            {
+                try
+                {
+                    VeritabaniKurulum.Hazirla();
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    var cevap = MessageBox.Show(
+                        Veritabani.HataMesaji(ex) + "\n\nSorunu giderdikten sonra Yeniden Dene'ye basın.",
+                        "Veritabanı Hazırlanamadı", MessageBoxButtons.RetryCancel, MessageBoxIcon.Error);
+                    if (cevap != DialogResult.Retry)
+                        return;
+                }
+            }
+
             // Giriş -> Ana menü. "Oturumu Kapat" denirse tekrar giriş ekranına dönülür.
             while (true)
             {

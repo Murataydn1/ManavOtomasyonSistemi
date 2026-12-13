@@ -90,6 +90,7 @@
       <DependentUpon>FrmRaporlar.cs</DependentUpon>
     </Compile>
     <Compile Include="Data\Veritabani.cs" />
+    <Compile Include="Data\VeritabaniKurulum.cs" />
     <Compile Include="Helpers\Bicim.cs" />
     <Compile Include="Helpers\GorselYardimcisi.cs" />
     <Compile Include="Models\GirisSonucu.cs" />
@@ -146,7 +147,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
-    <None Include="Veritabani\manav_otomasyon.sql" />
+    <EmbeddedResource Include="Veritabani\manav_otomasyon.sql" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="MySql.Data">

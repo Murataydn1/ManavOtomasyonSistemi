@@ -68,7 +68,7 @@ namespace ManavOtomasyonSistemi.Data
                                "WAMP Server'ın çalıştığından (simge yeşil) emin olun.";
                     case MySqlErrorCode.UnknownDatabase:
                         return "'manav_otomasyon' veritabanı bulunamadı.\n" +
-                               "phpMyAdmin > İçe Aktar ile Veritabani\\manav_otomasyon.sql dosyasını yükleyin.";
+                               "Programı kapatıp yeniden açın; veritabanı açılışta otomatik kurulur.";
                     case MySqlErrorCode.AccessDenied:
                     case MySqlErrorCode.DatabaseAccessDenied:
                         return "Veritabanı kullanıcı adı veya şifresi hatalı.\n" +
