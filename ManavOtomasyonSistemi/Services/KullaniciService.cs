@@ -2,6 +2,7 @@ using System;
 using System.Data;
 using ManavOtomasyonSistemi.Models;
 using ManavOtomasyonSistemi.Repositories;
+using ManavOtomasyonSistemi.Security;
 using ManavOtomasyonSistemi.Validators;
 
 namespace ManavOtomasyonSistemi.Services
@@ -30,13 +31,13 @@ namespace ManavOtomasyonSistemi.Services
 
         public static DataTable Listele(bool pasifleriDeGoster)
         {
-            YoneticiGerekli();
+            Yetki.Gerekli(Politika.KullaniciYonetimi);
             return KullaniciRepository.Listele(pasifleriDeGoster);
         }
 
         public static IslemSonucu Ekle(string adSoyad, string kullaniciAdi, string sifre, string rol)
         {
-            YoneticiGerekli();
+            Yetki.Gerekli(Politika.KullaniciYonetimi);
             var dogrulama = KullaniciValidator.Dogrula(adSoyad, kullaniciAdi, sifre, rol, sifreZorunlu: true);
             if (!dogrulama.Basarili) return dogrulama;
 
@@ -51,7 +52,7 @@ namespace ManavOtomasyonSistemi.Services
         public static IslemSonucu Guncelle(uint id, string mevcutRol, bool aktifMi,
                                            string adSoyad, string kullaniciAdi, string yeniRol, string yeniSifre)
         {
-            YoneticiGerekli();
+            Yetki.Gerekli(Politika.KullaniciYonetimi);
             var dogrulama = KullaniciValidator.Dogrula(adSoyad, kullaniciAdi, yeniSifre, yeniRol, sifreZorunlu: false);
             if (!dogrulama.Basarili) return dogrulama;
 
@@ -106,7 +107,7 @@ namespace ManavOtomasyonSistemi.Services
 
         public static IslemSonucu DurumDegistir(uint id, string rol, bool yeniDurum)
         {
-            YoneticiGerekli();
+            Yetki.Gerekli(Politika.KullaniciYonetimi);
             var kontrol = DurumDegisikligiKontrol(id, rol, yeniDurum);
             if (!kontrol.Basarili) return kontrol;
 
@@ -120,7 +121,7 @@ namespace ManavOtomasyonSistemi.Services
 
         public static IslemSonucu YetkileriSil(uint id, string rol, bool aktifMi)
         {
-            YoneticiGerekli();
+            Yetki.Gerekli(Politika.KullaniciYonetimi);
             var kontrol = YetkiSilmeKontrol(id, rol, aktifMi);
             if (!kontrol.Basarili) return kontrol;
 
@@ -134,7 +135,7 @@ namespace ManavOtomasyonSistemi.Services
 
         public static IslemSonucu Sil(uint id, string rol, bool aktifMi)
         {
-            YoneticiGerekli();
+            Yetki.Gerekli(Politika.KullaniciYonetimi);
             var kontrol = SilmeKontrol(id, rol, aktifMi);
             if (!kontrol.Basarili) return kontrol;
 
@@ -151,12 +152,6 @@ namespace ManavOtomasyonSistemi.Services
             if (Roller.YoneticiMi(rol) && aktifMi && KullaniciRepository.DigerAktifYoneticiSayisi(id) == 0)
                 return IslemSonucu.Hata(SonYoneticiMesaji);
             return IslemSonucu.Tamam();
-        }
-
-        private static void YoneticiGerekli()
-        {
-            if (!Oturum.YoneticiMi)
-                throw new UnauthorizedAccessException("Bu işlem için yönetici yetkisi gerekir.");
         }
     }
 }

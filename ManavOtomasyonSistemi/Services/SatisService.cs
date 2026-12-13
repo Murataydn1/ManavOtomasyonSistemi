@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ManavOtomasyonSistemi.Models;
 using ManavOtomasyonSistemi.Repositories;
+using ManavOtomasyonSistemi.Security;
 using ManavOtomasyonSistemi.Validators;
 
 namespace ManavOtomasyonSistemi.Services
@@ -43,8 +44,7 @@ namespace ManavOtomasyonSistemi.Services
         /// </summary>
         public static uint SatisYap(IList<SepetKalemi> kalemler, string odemeTuru, decimal? alinanTutar = null)
         {
-            if (!Oturum.GirisYapildi)
-                throw new UnauthorizedAccessException("Satış için giriş yapılmalı.");
+            Yetki.Gerekli(Politika.SatisYap);
 
             var dogrulama = SatisValidator.SatisDogrula(kalemler, odemeTuru);
             if (!dogrulama.Basarili)

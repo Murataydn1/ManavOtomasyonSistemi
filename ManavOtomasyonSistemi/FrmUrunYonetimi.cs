@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using ManavOtomasyonSistemi.Data;
 using ManavOtomasyonSistemi.Helpers;
 using ManavOtomasyonSistemi.Models;
+using ManavOtomasyonSistemi.Security;
 using ManavOtomasyonSistemi.Services;
 using ManavOtomasyonSistemi.Validators;
 
@@ -42,15 +43,15 @@ namespace ManavOtomasyonSistemi
 
         private void FrmUrunYonetimi_Load(object sender, EventArgs e)
         {
-            if (!Oturum.UrunYonetimiAcabilir)
+            if (!Yetki.Var(Politika.UrunYonetimi))
             {
-                MessageBox.Show("Bu ekrana yalnızca yönetici ve personel erişebilir.", "Yetkisiz Erişim",
+                MessageBox.Show(Yetki.Mesaj(Politika.UrunYonetimi), "Yetkisiz Erişim",
                     MessageBoxButtons.OK, MessageBoxIcon.Stop);
                 Close();
                 return;
             }
 
-            _personel = !Oturum.YoneticiMi;
+            _personel = !Yetki.Var(Politika.UrunDuzenleme);
             if (_personel)
                 PersonelKisitlamalariniUygula();
 

@@ -14,15 +14,7 @@ namespace ManavOtomasyonSistemi
         public static string KullaniciAdi => AktifKullanici?.KullaniciAdi;
         public static string AdSoyad => AktifKullanici?.AdSoyad;
         public static string Rol => AktifKullanici?.Rol;
-        public static bool YoneticiMi => GirisYapildi && Roller.YoneticiMi(Rol);
-        public static bool PersonelMi => GirisYapildi && Rol == Roller.Personel;
-        public static bool KasiyerMi => GirisYapildi && Rol == Roller.Kasiyer;
-
-        /// <summary>Kasa ve Raporlar ekranı: Yönetici (tam), Kasiyer (yalnızca bugün ve kendi satışları).</summary>
-        public static bool RaporlariAcabilir => YoneticiMi || KasiyerMi;
-
-        /// <summary>Ürün Yönetimi ekranını açabilir mi? (Yönetici: tam yetki, Personel: sadece stok girişi)</summary>
-        public static bool UrunYonetimiAcabilir => YoneticiMi || PersonelMi;
+        // Yetki kontrolleri için rol sorulmaz: Security.Yetki.Var(Politika.X) kullanılır.
 
         public static void Baslat(Kullanici kullanici) => AktifKullanici = kullanici;
         public static void Kapat() => AktifKullanici = null;

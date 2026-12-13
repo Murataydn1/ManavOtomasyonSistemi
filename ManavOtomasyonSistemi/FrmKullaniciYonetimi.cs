@@ -3,6 +3,7 @@ using System.Windows.Forms;
 using ManavOtomasyonSistemi.Data;
 using ManavOtomasyonSistemi.Helpers;
 using ManavOtomasyonSistemi.Models;
+using ManavOtomasyonSistemi.Security;
 using ManavOtomasyonSistemi.Services;
 using ManavOtomasyonSistemi.Validators;
 
@@ -27,9 +28,9 @@ namespace ManavOtomasyonSistemi
         private void FrmKullaniciYonetimi_Load(object sender, EventArgs e)
         {
             // Menüde buton gizli olsa da ekran doğrudan açılırsa diye ikinci kontrol.
-            if (!Oturum.YoneticiMi)
+            if (!Yetki.Var(Politika.KullaniciYonetimi))
             {
-                MessageBox.Show("Bu ekrana yalnızca yönetici erişebilir.", "Yetkisiz Erişim",
+                MessageBox.Show(Yetki.Mesaj(Politika.KullaniciYonetimi), "Yetkisiz Erişim",
                     MessageBoxButtons.OK, MessageBoxIcon.Stop);
                 Close();
                 return;

@@ -106,6 +106,8 @@
     <Compile Include="Repositories\SatisRepository.cs" />
     <Compile Include="Repositories\UrunRepository.cs" />
     <Compile Include="Security\SifreYardimcisi.cs" />
+    <Compile Include="Security\Politika.cs" />
+    <Compile Include="Security\Yetki.cs" />
     <Compile Include="Models\IslemSonucu.cs" />
     <Compile Include="Services\KullaniciService.cs" />
     <Compile Include="Services\RaporService.cs" />

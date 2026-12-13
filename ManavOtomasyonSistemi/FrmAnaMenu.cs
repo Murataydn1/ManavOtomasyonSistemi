@@ -3,6 +3,7 @@ using System.Windows.Forms;
 using ManavOtomasyonSistemi.Data;
 using ManavOtomasyonSistemi.Helpers;
 using ManavOtomasyonSistemi.Models;
+using ManavOtomasyonSistemi.Security;
 
 namespace ManavOtomasyonSistemi
 {
@@ -32,16 +33,14 @@ namespace ManavOtomasyonSistemi
         /// </summary>
         private void YetkileriUygula()
         {
-            // Oturum.YoneticiMi hem 'Yönetici' (veritabanındaki yazım) hem 'Yonetici' değerini kabul eder.
-            bool yonetici = Oturum.YoneticiMi;
-            bool urunYetkisi = Oturum.UrunYonetimiAcabilir;
+            bool urunYetkisi = Yetki.Var(Politika.UrunYonetimi);
 
             grpYonetim.Visible = urunYetkisi;
             btnUrunYonetimi.Visible = urunYetkisi;
-            btnKullaniciYonetimi.Visible = yonetici;
+            btnKullaniciYonetimi.Visible = Yetki.Var(Politika.KullaniciYonetimi);
 
-            btnRaporlar.Visible = Oturum.RaporlariAcabilir;
-            btnRaporlar.Text = Oturum.KasiyerMi ? "Günlük Kasam" : "Kasa ve Raporlar";
+            btnRaporlar.Visible = Yetki.Var(Politika.RaporGoruntule);
+            btnRaporlar.Text = Yetki.Var(Politika.TumRaporlar) ? "Kasa ve Raporlar" : "Günlük Kasam";
         }
 
         private void btnSatis_Click(object sender, EventArgs e)
@@ -52,7 +51,7 @@ namespace ManavOtomasyonSistemi
 
         private void btnKullaniciYonetimi_Click(object sender, EventArgs e)
         {
-            if (!Oturum.YoneticiMi) return;   // gizli olsa da ikinci kontrol
+            if (!Yetki.Var(Politika.KullaniciYonetimi)) return;   // gizli olsa da ikinci kontrol
 
             using (var frm = new FrmKullaniciYonetimi())
                 frm.ShowDialog(this);
@@ -60,7 +59,7 @@ namespace ManavOtomasyonSistemi
 
         private void btnUrunYonetimi_Click(object sender, EventArgs e)
         {
-            if (!Oturum.UrunYonetimiAcabilir) return;   // gizli olsa da ikinci kontrol
+            if (!Yetki.Var(Politika.UrunYonetimi)) return;   // gizli olsa da ikinci kontrol
 
             using (var frm = new FrmUrunYonetimi())
                 frm.ShowDialog(this);
@@ -68,7 +67,7 @@ namespace ManavOtomasyonSistemi
 
         private void btnRaporlar_Click(object sender, EventArgs e)
         {
-            if (!Oturum.RaporlariAcabilir) return;   // gizli olsa da ikinci kontrol
+            if (!Yetki.Var(Politika.RaporGoruntule)) return;   // gizli olsa da ikinci kontrol
 
             using (var frm = new FrmRaporlar())
                 frm.ShowDialog(this);

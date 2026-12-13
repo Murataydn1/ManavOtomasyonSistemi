@@ -4,6 +4,7 @@ using MySql.Data.MySqlClient;
 using ManavOtomasyonSistemi.Data;
 using ManavOtomasyonSistemi.Helpers;
 using ManavOtomasyonSistemi.Models;
+using ManavOtomasyonSistemi.Security;
 
 namespace ManavOtomasyonSistemi.Repositories
 {
@@ -14,19 +15,6 @@ namespace ManavOtomasyonSistemi.Repositories
     public static class UrunRepository
     {
         public static readonly string[] Birimler = { "kg", "adet", "demet" };
-
-        /// <summary>Ürün güncelleme / silme yalnızca yöneticiye açık.</summary>
-        private static void YoneticiGerekli()
-        {
-            if (!Oturum.YoneticiMi)
-                throw new UnauthorizedAccessException("Bu işlem için yönetici yetkisi gerekir.");
-        }
-
-        private static void StokYetkisiGerekli()
-        {
-            if (!Oturum.UrunYonetimiAcabilir)
-                throw new UnauthorizedAccessException("Stok girişi için yetkiniz yok.");
-        }
 
         /// <summary>Ürünleri kategori adıyla birlikte (JOIN) listeler.</summary>
         public static DataTable Listele()
@@ -60,8 +48,8 @@ namespace ManavOtomasyonSistemi.Repositories
         {
             // Personel de yeni ürün ekleyebilir ama fiyat giremez: ürün 0 fiyatla
             // "Fiyat bekliyor" olarak kaydedilir ve yönetici fiyatı girene kadar satılamaz.
-            StokYetkisiGerekli();
-            if (!Oturum.YoneticiMi)
+            Yetki.Gerekli(Politika.UrunYonetimi);
+            if (!Yetki.Var(Politika.UrunDuzenleme))
             {
                 alisFiyati = 0;
                 satisFiyati = 0;
@@ -98,7 +86,7 @@ namespace ManavOtomasyonSistemi.Repositories
         public static bool Guncelle(uint urunId, string urunAdi, uint kategoriId, string birim,
                                     decimal alisFiyati, decimal satisFiyati, string gorsel)
         {
-            YoneticiGerekli();
+            Yetki.Gerekli(Politika.UrunDuzenleme);
             const string sql =
                 "UPDATE urunler SET urun_adi = @ad, kategori_id = @kategoriId, birim = @birim, " +
                 "alis_fiyati = @alis, satis_fiyati = @satis, gorsel = @gorsel WHERE urun_id = @id;";
@@ -138,7 +126,7 @@ namespace ManavOtomasyonSistemi.Repositories
         /// <summary>Gelen malı mevcut stoğun üzerine ekler (stok = stok + miktar).</summary>
         public static void StokEkle(uint urunId, decimal miktar)
         {
-            StokYetkisiGerekli();
+            Yetki.Gerekli(Politika.UrunYonetimi);
             using (var baglanti = Veritabani.BaglantiAc())
             using (var komut = new MySqlCommand(
                 "UPDATE urunler SET stok = stok + @miktar WHERE urun_id = @id;", baglanti))
@@ -152,7 +140,7 @@ namespace ManavOtomasyonSistemi.Repositories
         /// <summary>Ürün satılmışsa (satis_detaylari'nda kaydı varsa) silmez.</summary>
         public static UrunSilSonucu Sil(uint urunId, out int satisSayisi)
         {
-            YoneticiGerekli();
+            Yetki.Gerekli(Politika.UrunDuzenleme);
             using (var baglanti = Veritabani.BaglantiAc())
             {
                 using (var komut = new MySqlCommand(

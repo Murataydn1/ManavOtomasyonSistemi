@@ -4,6 +4,7 @@ using System.Windows.Forms;
 using ManavOtomasyonSistemi.Data;
 using ManavOtomasyonSistemi.Helpers;
 using ManavOtomasyonSistemi.Models;
+using ManavOtomasyonSistemi.Security;
 using ManavOtomasyonSistemi.Services;
 
 namespace ManavOtomasyonSistemi
@@ -26,9 +27,9 @@ namespace ManavOtomasyonSistemi
 
         private void FrmRaporlar_Load(object sender, EventArgs e)
         {
-            if (!Oturum.RaporlariAcabilir)
+            if (!Yetki.Var(Politika.RaporGoruntule))
             {
-                MessageBox.Show("Bu ekrana yalnızca yönetici ve kasiyer erişebilir.", "Yetkisiz Erişim",
+                MessageBox.Show(Yetki.Mesaj(Politika.RaporGoruntule), "Yetkisiz Erişim",
                     MessageBoxButtons.OK, MessageBoxIcon.Stop);
                 Close();
                 return;
@@ -37,7 +38,7 @@ namespace ManavOtomasyonSistemi
             dtpBaslangic.Value = DateTime.Today;
             dtpBitis.Value = DateTime.Today;
 
-            _kasiyer = !Oturum.YoneticiMi;
+            _kasiyer = !Yetki.Var(Politika.TumRaporlar);
             if (_kasiyer)
                 KasiyerKisitlamalariniUygula();
             else

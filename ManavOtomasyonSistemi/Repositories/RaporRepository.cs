@@ -4,15 +4,17 @@ using MySql.Data.MySqlClient;
 using ManavOtomasyonSistemi.Data;
 using ManavOtomasyonSistemi.Helpers;
 using ManavOtomasyonSistemi.Models;
+using ManavOtomasyonSistemi.Security;
 
 namespace ManavOtomasyonSistemi.Repositories
 {
     /// <summary>
     /// Kasa ve rapor sorguları (satislar, satis_detaylari, urunler, kullanicilar).
     ///
-    /// Rol kısıtları burada, veritabanı katmanında uygulanır; ekran ne gönderirse göndersin:
-    ///  - Yönetici: istenen tarih aralığı, tüm kasiyerler, net kâr.
-    ///  - Kasiyer : tarih her zaman BUGÜN, yalnızca s.kullanici_id = kendi ID'si, net kâr yok.
+    /// Yetki politikaları burada, veritabanı katmanında uygulanır; ekran ne gönderirse göndersin:
+    ///  - RaporGoruntule : rapor sorgularının hepsi için gerekli.
+    ///  - TumRaporlar    : yoksa tarih her zaman BUGÜN ve yalnızca s.kullanici_id = kendi ID'si.
+    ///  - NetKarGoruntule: yoksa tahmini net kâr hesaplanmaz.
     /// </summary>
     public static class RaporRepository
     {
@@ -20,7 +22,7 @@ namespace ManavOtomasyonSistemi.Repositories
         public static void TarihAraligi(DateTime istenenBaslangic, DateTime istenenBitis,
                                         out DateTime baslangic, out DateTime bitis)
         {
-            if (Oturum.YoneticiMi)
+            if (Yetki.Var(Politika.TumRaporlar))
             {
                 baslangic = istenenBaslangic.Date;
                 bitis = istenenBitis.Date;
@@ -41,25 +43,19 @@ namespace ManavOtomasyonSistemi.Repositories
         /// </summary>
         private static string Filtre(MySqlCommand komut, DateTime baslangic, DateTime bitis)
         {
-            YetkiKontrol();
+            Yetki.Gerekli(Politika.RaporGoruntule);
 
             TarihAraligi(baslangic, bitis, out var bas, out var bit);
             komut.Parameters.AddWithValue("@baslangic", bas);
             komut.Parameters.AddWithValue("@bitisSonrasi", bit.AddDays(1));   // < ertesi gün 00:00
 
             string sql = " WHERE s.satis_tarihi >= @baslangic AND s.satis_tarihi < @bitisSonrasi";
-            if (!Oturum.YoneticiMi)
+            if (!Yetki.Var(Politika.TumRaporlar))
             {
                 sql += " AND s.kullanici_id = @kullaniciId";
                 komut.Parameters.AddWithValue("@kullaniciId", Oturum.KullaniciID);
             }
             return sql;
-        }
-
-        private static void YetkiKontrol()
-        {
-            if (!Oturum.RaporlariAcabilir)
-                throw new UnauthorizedAccessException("Raporları görüntüleme yetkiniz yok.");
         }
 
         public static KasaOzeti KasaOzetiGetir(DateTime baslangic, DateTime bitis)
@@ -95,9 +91,9 @@ namespace ManavOtomasyonSistemi.Repositories
                     }
                 }
 
-                // Tahmini net kâr: yalnızca yönetici. Geçmiş alış fiyatı saklanmadığı için
+                // Tahmini net kâr: yalnızca NetKarGoruntule politikası. Geçmiş alış fiyatı saklanmadığı için
                 // ürünün GÜNCEL alış fiyatı kullanılır, bu yüzden "tahmini".
-                if (Oturum.YoneticiMi)
+                if (Yetki.Var(Politika.NetKarGoruntule))
                 {
                     using (var komut = new MySqlCommand { Connection = baglanti })
                     {
