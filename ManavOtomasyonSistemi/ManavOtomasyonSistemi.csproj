@@ -148,6 +148,27 @@
   <ItemGroup>
     <None Include="App.config" />
     <EmbeddedResource Include="Veritabani\manav_otomasyon_sistemi.sql" />
+    <EmbeddedResource Include="Veritabani\Gorseller\087dea7f873d468f887eca8e5ad1a832.png">
+      <LogicalName>Gorsel:087dea7f873d468f887eca8e5ad1a832.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Veritabani\Gorseller\3155514aa513467296ab591426a479a5.png">
+      <LogicalName>Gorsel:3155514aa513467296ab591426a479a5.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Veritabani\Gorseller\3168420af73f4b37a525ac586ba66112.png">
+      <LogicalName>Gorsel:3168420af73f4b37a525ac586ba66112.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Veritabani\Gorseller\6000f1622b35463daf8eaa8fa9486d4a.png">
+      <LogicalName>Gorsel:6000f1622b35463daf8eaa8fa9486d4a.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Veritabani\Gorseller\a44f9d24a4434bdfba296be34bb41ac7.png">
+      <LogicalName>Gorsel:a44f9d24a4434bdfba296be34bb41ac7.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Veritabani\Gorseller\b56f283745ea42cba9e71eb8842b35ab.png">
+      <LogicalName>Gorsel:b56f283745ea42cba9e71eb8842b35ab.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Veritabani\Gorseller\cda327b2d39b42bc9981e4efeb7ca300.png">
+      <LogicalName>Gorsel:cda327b2d39b42bc9981e4efeb7ca300.png</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="MySql.Data">

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 using MySql.Data.MySqlClient;
+using ManavOtomasyonSistemi.Helpers;
 
 namespace ManavOtomasyonSistemi.Data
 {
@@ -13,10 +14,15 @@ namespace ManavOtomasyonSistemi.Data
     /// Betik veri silmez ve tekrar çalıştırılabilir; bu yüzden her açılışta
     /// çalışması güvenlidir. Böylece başka bir bilgisayarda phpMyAdmin'e
     /// girmeden yalnızca WAMP açılarak program kullanılabilir.
+    /// Başlangıç ürünlerinin görselleri de programın içinden Gorseller
+    /// klasörüne (yoksa) kopyalanır.
     /// </summary>
     public static class VeritabaniKurulum
     {
         private const string KaynakAdi = "ManavOtomasyonSistemi.Veritabani.manav_otomasyon_sistemi.sql";
+
+        /// <summary>Gömülü ürün görsellerinin kaynak adı öneki (csproj'daki LogicalName).</summary>
+        private const string GorselOneki = "Gorsel:";
 
         /// <summary>Betiği çalıştırır. Bağlantı hatası olursa MySqlException fırlatır.</summary>
         public static void Hazirla()
@@ -34,6 +40,37 @@ namespace ManavOtomasyonSistemi.Data
             {
                 baglanti.Open();
                 new MySqlScript(baglanti, Betik()).Execute();
+            }
+
+            GorselleriKopyala();
+        }
+
+        /// <summary>
+        /// Başlangıç ürünlerinin gömülü görsellerini Gorseller klasörüne yazar.
+        /// Klasörde aynı adlı dosya varsa dokunmaz. Görsel yazılamazsa program
+        /// yine açılır; yalnızca o ürünün resmi görünmez.
+        /// </summary>
+        private static void GorselleriKopyala()
+        {
+            var assembly = typeof(VeritabaniKurulum).Assembly;
+            foreach (string kaynak in assembly.GetManifestResourceNames())
+            {
+                if (!kaynak.StartsWith(GorselOneki, StringComparison.Ordinal))
+                    continue;
+
+                try
+                {
+                    string hedef = Path.Combine(GorselYardimcisi.Klasor,
+                                                Path.GetFileName(kaynak.Substring(GorselOneki.Length)));
+                    if (File.Exists(hedef))
+                        continue;
+
+                    using (var akis = assembly.GetManifestResourceStream(kaynak))
+                    using (var dosya = File.Create(hedef))
+                        akis.CopyTo(dosya);
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
             }
         }
 

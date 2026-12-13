@@ -141,16 +141,41 @@ UPDATE kullanicilar SET rol = 'Yönetici' WHERE rol = 'Yonetici';
 --  3) BAŞLANGIÇ VERİLERİ (yalnızca tablo boşsa eklenir)
 -- =====================================================================
 
+--  Yalnızca tablo BOŞKEN eklenir: kurulu bir veritabanında silinen kayıtlar
+--  bir sonraki açılışta geri gelmez.
+
+-- Kullanıcılar: murat (Yönetici), mehmet (Kasiyer)
 INSERT INTO kullanicilar (kullanici_adi, ad_soyad, sifre_hash, rol)
-SELECT 'murat', 'Murat',
-       'pSPsQvcWThUfm2JtdgAOHQ==:ySL7hArlj9sBOya7zWtbuznVbMpV7yS4SQB3OSS+ir4=',
-       'Yönetici'
-  FROM DUAL
+SELECT v.ad, v.ad_soyad, v.hash, v.rol FROM (
+    SELECT 'murat'  AS ad, 'Murat'  AS ad_soyad,
+           'pSPsQvcWThUfm2JtdgAOHQ==:ySL7hArlj9sBOya7zWtbuznVbMpV7yS4SQB3OSS+ir4=' AS hash,
+           'Yönetici' AS rol
+    UNION ALL
+    SELECT 'mehmet', 'Mehmet',
+           'bvhX0jkXNidUFPGzholAjA==:uJG5NDqfclOQFInCuFsaulvCCnqsPi4NNyCoRUUgnCY=',
+           'Kasiyer'
+) v
  WHERE NOT EXISTS (SELECT 1 FROM kullanicilar);
 
+-- Kategoriler
 INSERT INTO kategoriler (kategori_adi)
 SELECT k.ad FROM (SELECT 'Meyve' AS ad UNION ALL SELECT 'Sebze' UNION ALL SELECT 'Yeşillik') k
  WHERE NOT EXISTS (SELECT 1 FROM kategoriler);
+
+-- Ürünler (kategori adıyla eşlenir; görseller programın içinden
+-- Gorseller klasörüne açılışta kopyalanır)
+INSERT INTO urunler (urun_adi, kategori_id, birim, alis_fiyati, satis_fiyati, stok, gorsel)
+SELECT v.ad, k.kategori_id, v.birim, v.alis, v.satis, v.stok, v.gorsel FROM (
+              SELECT 'Armut' AS ad, 'Meyve' AS kategori, 'kg' AS birim, 55.00 AS alis, 65.00 AS satis, 200.000 AS stok, '3155514aa513467296ab591426a479a5.png' AS gorsel
+    UNION ALL SELECT 'Muz',      'Meyve',    'kg',   50.00, 90.00, 200.000, '087dea7f873d468f887eca8e5ad1a832.png'
+    UNION ALL SELECT 'Elma',     'Meyve',    'kg',   50.00, 90.00, 200.000, '3168420af73f4b37a525ac586ba66112.png'
+    UNION ALL SELECT 'Portakal', 'Meyve',    'kg',   50.00, 80.00, 200.000, '6000f1622b35463daf8eaa8fa9486d4a.png'
+    UNION ALL SELECT 'Çilek',    'Meyve',    'kg',   40.00, 80.00, 150.000, 'a44f9d24a4434bdfba296be34bb41ac7.png'
+    UNION ALL SELECT 'Patates',  'Sebze',    'kg',   20.00, 30.00, 200.000, 'b56f283745ea42cba9e71eb8842b35ab.png'
+    UNION ALL SELECT 'Maydanoz', 'Yeşillik', 'adet',  5.00, 10.00, 100.000, 'cda327b2d39b42bc9981e4efeb7ca300.png'
+) v
+INNER JOIN kategoriler k ON k.kategori_adi = v.kategori
+ WHERE NOT EXISTS (SELECT 1 FROM urunler);
 
 -- Hiç yönetici yoksa (ör. rol sütunu yeni eklendiyse herkes 'Kasiyer' olur)
 -- ilk kullanıcıyı yönetici ve aktif yap; aksi halde kimse kullanıcı
