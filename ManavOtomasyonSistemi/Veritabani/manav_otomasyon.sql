@@ -10,9 +10,9 @@
 
 SET NAMES utf8mb4;
 
-CREATE DATABASE IF NOT EXISTS manav_otomasyon
+CREATE DATABASE IF NOT EXISTS manav_otomasyon_sistemi
     CHARACTER SET utf8mb4 COLLATE utf8mb4_turkish_ci;
-USE manav_otomasyon;
+USE manav_otomasyon_sistemi;
 
 -- =====================================================================
 --  1) TABLOLAR (yoksa oluşturulur, varsa dokunulmaz)
