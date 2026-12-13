@@ -147,7 +147,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
-    <EmbeddedResource Include="Veritabani\manav_otomasyon.sql" />
+    <EmbeddedResource Include="Veritabani\manav_otomasyon_sistemi.sql" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="MySql.Data">

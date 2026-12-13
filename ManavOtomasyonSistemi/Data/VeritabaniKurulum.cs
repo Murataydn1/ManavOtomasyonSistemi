@@ -7,7 +7,7 @@ namespace ManavOtomasyonSistemi.Data
 {
     /// <summary>
     /// Program açılırken veritabanını hazırlar: programın içine gömülü
-    /// Veritabani\manav_otomasyon.sql betiğini çalıştırır.
+    /// Veritabani\manav_otomasyon_sistemi.sql betiğini çalıştırır.
     ///  - Veritabanı yoksa oluşturur, eksik tablo/sütunları tamamlar.
     ///  - Kullanıcı tablosu boşsa başlangıç yöneticisini ekler.
     /// Betik veri silmez ve tekrar çalıştırılabilir; bu yüzden her açılışta
@@ -16,7 +16,7 @@ namespace ManavOtomasyonSistemi.Data
     /// </summary>
     public static class VeritabaniKurulum
     {
-        private const string KaynakAdi = "ManavOtomasyonSistemi.Veritabani.manav_otomasyon.sql";
+        private const string KaynakAdi = "ManavOtomasyonSistemi.Veritabani.manav_otomasyon_sistemi.sql";
 
         /// <summary>Betiği çalıştırır. Bağlantı hatası olursa MySqlException fırlatır.</summary>
         public static void Hazirla()
